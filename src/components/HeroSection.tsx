@@ -47,13 +47,13 @@ export default function HeroSection({ featuredProduct, copy }: HeroSectionProps)
                     <span>{heroCopy.badge}</span>
                 </div>
 
-                <h2 className="text-5xl md:text-7xl font-serif italic leading-tight text-slate-900 font-bold">
+                <h1 className="text-5xl md:text-7xl font-serif italic leading-tight text-slate-900 font-bold">
                     {heroCopy.headlineTop}
                     <br />
-                    <span className="bg-chromium-purple bg-300% animate-chromium-glint text-transparent bg-clip-text">
+                    <span className="bg-chromium-purple text-transparent bg-clip-text">
                         {heroCopy.headlineAccent}
                     </span>
-                </h2>
+                </h1>
 
                 <p className="text-lg text-slate-600 leading-relaxed max-w-xl mx-auto md:mx-0">
                     {heroCopy.subcopy}

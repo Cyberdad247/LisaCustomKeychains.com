@@ -78,10 +78,18 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const apiKey = process.env.BOB_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json({ error: "BOB_API_KEY not configured" }, { status: 503 });
+  }
+
   try {
     const res = await fetch(`${GATEWAY}/chat`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
       body: JSON.stringify({
         messages: [{ role: "user", content: DRAFT_PROMPT }],
         catalog: "",

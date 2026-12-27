@@ -19,7 +19,6 @@ body {
     ),
     radial-gradient(at 90% 0%, rgba(216, 191, 216, 0.4) 0px, transparent 50%),
     radial-gradient(at 50% 50%, rgba(255, 255, 255, 0.9) 0px, transparent 50%);
-  background-attachment: fixed;
 }
 
 @layer utilities {
@@ -53,19 +52,34 @@ body {
     background-color: var(--yarn-color, #9333ea) !important;
   }
 
+  .cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
+  }
+
   .social-marquee {
     animation: social-marquee 34s linear infinite;
+    will-change: transform;
   }
 
   .group:hover .social-marquee,
   .group:focus-within .social-marquee {
     animation-play-state: paused;
   }
+}
 
-  @media (prefers-reduced-motion: reduce) {
-    .social-marquee {
-      animation: none;
-    }
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .social-marquee {
+    animation: none !important;
   }
 }
 

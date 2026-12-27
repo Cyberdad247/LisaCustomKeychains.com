@@ -29,13 +29,13 @@ const config: Config = {
         '300%': '300%',
       },
       animation: {
-        'chromium-glint': 'chromium-glint 3s ease-in-out infinite',
+        'chromium-glint': 'chromium-glint 4s ease-in-out 1',
       },
       keyframes: {
         'chromium-glint': {
-          '0%':   { backgroundPosition: '0% 50%' },
-          '50%':  { backgroundPosition: '100% 50%' },
-          '100%': { backgroundPosition: '0% 50%' },
+          '0%':   { opacity: '0.88' },
+          '50%':  { opacity: '1' },
+          '100%': { opacity: '1' },
         },
       },
     },

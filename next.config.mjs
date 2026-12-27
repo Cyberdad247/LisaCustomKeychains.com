@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  poweredByHeader: false,
   experimental: {
     // Cap the build worker pool. This machine has 12 CPUs but only ~8 GB RAM
     // (often <2 GB free). Defaults spawn 4 static-gen workers + Turbopack's

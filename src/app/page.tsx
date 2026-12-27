@@ -91,13 +91,13 @@ export default async function Home() {
         <HeritageSection />
 
         {/* Product Gallery - Third */}
-        <div id="products" className="py-24 max-w-7xl mx-auto px-6">
+        <div id="products" className="py-24 max-w-7xl mx-auto px-6 cv-auto">
           <div className="text-center mb-16">
             <p className="text-xs uppercase tracking-[0.3em] font-bold text-purple-500 mb-4">
               Handmade · One at a Time
             </p>
             <h2 className="text-5xl md:text-6xl font-serif font-bold mb-4">
-              <span className="bg-chromium-purple bg-300% animate-chromium-glint text-transparent bg-clip-text">
+              <span className="bg-chromium-purple text-transparent bg-clip-text">
                 {sectionById.get("products")?.headline || "Inspiration Gallery"}
               </span>
             </h2>
@@ -115,14 +115,14 @@ export default async function Home() {
         </div>
 
         {/* 💎 Signature Sets Section - NEW */}
-        <div id="sets" className="py-24 bg-stone-50">
+        <div id="sets" className="py-24 bg-stone-50 cv-auto">
           <div className="max-w-7xl mx-auto px-6">
             <div className="text-center mb-16">
               <p className="text-xs uppercase tracking-[0.3em] font-bold text-purple-500 mb-4">
                 Synchronized Elegance
               </p>
               <h2 className="text-5xl md:text-6xl font-serif font-bold mb-4">
-                <span className="bg-chromium-purple bg-300% animate-chromium-glint text-transparent bg-clip-text">
+                <span className="bg-chromium-purple text-transparent bg-clip-text">
                   {sectionById.get("sets")?.headline || "Signature Sets"}
                 </span>
               </h2>

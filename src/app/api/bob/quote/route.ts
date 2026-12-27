@@ -6,8 +6,29 @@ import { NextRequest, NextResponse } from "next/server";
 // The gateway's /quote is a public storefront endpoint, so no secret here.
 
 const GATEWAY = "https://bob.lisascustomkeychains.com";
+const QUOTE_WINDOW_MS = 60_000;
+const MAX_QUOTES_PER_WINDOW = 5;
+const quoteHits = new Map<string, number[]>();
+
+function isQuoteRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (quoteHits.get(ip) ?? []).filter((t) => now - t < QUOTE_WINDOW_MS);
+  recent.push(now);
+  quoteHits.set(ip, recent);
+  return recent.length > MAX_QUOTES_PER_WINDOW;
+}
 
 export async function POST(req: NextRequest) {
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    req.headers.get("x-real-ip") ||
+    "unknown";
+  if (isQuoteRateLimited(ip)) {
+    return NextResponse.json(
+      { ok: false, error: "Too many quote requests — please wait a minute and try again." },
+      { status: 429 }
+    );
+  }
 
   let body: { name?: string; contact?: string; quantity?: string; details?: string };
   try {

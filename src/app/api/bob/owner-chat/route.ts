@@ -53,6 +53,13 @@ export async function POST(req: NextRequest) {
   }
 
   const gateway = GATEWAY;
+  const apiKey = process.env.BOB_API_KEY;
+  if (!apiKey) {
+    return NextResponse.json(
+      { reply: "Owner gateway authorization is not configured yet." },
+      { status: 503 }
+    );
+  }
 
   let body: { messages?: { role: string; content: string }[] };
   try {
@@ -78,6 +85,7 @@ export async function POST(req: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         "User-Agent": GATEWAY_UA,
+        Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
         messages,
