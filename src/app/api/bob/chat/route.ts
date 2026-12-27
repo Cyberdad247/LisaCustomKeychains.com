@@ -90,7 +90,7 @@ export async function POST(req: NextRequest) {
         messages,
         catalog,
         persona: "customer",
-        systemPrompt,
+        memorial: empathyState.isMemorial,
         ocean: empathyState.activeOcean,
         empathyScore: empathyState.score,
       }),
@@ -100,7 +100,11 @@ export async function POST(req: NextRequest) {
       throw new Error(`gateway ${res.status}`);
     }
     const data = await res.json();
-    return NextResponse.json({ reply: data.reply ?? "" });
+    return NextResponse.json({
+      reply: data.reply ?? "",
+      empathyScore: empathyState.score,
+      memorialMode: empathyState.isMemorial,
+    });
   } catch (e) {
     console.error("BoB customer gateway error, falling back to sovereign Gemini mesh:", e);
     const geminiKey = process.env.GOOGLE_AI_API_KEY;

@@ -44,7 +44,21 @@ async function catalogContext(): Promise<string> {
 import {
   buildSirBobOwnerSystemPrompt,
   modulateOceanMatrix,
+  validateBudgetGuard,
 } from "@/lib/camelot/sir-bob";
+
+const EMOJI_STRIP_RE = new RegExp("[\\u{1F000}-\\u{1FAFF}\\u2600-\\u27BF\\u2B00-\\u2BFF\\uFE0F]", "gu");
+
+function extractBudgetCheck(messages: Array<{ role: string; content: string }>) {
+  const lastUser = [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  if (!/\b(budget|spend|ad\s+spend|ads|campaign|marketing)\b/i.test(lastUser)) return null;
+  const nums = Array.from(lastUser.matchAll(/\$?\s*(\d+(?:\.\d+)?)/g)).map((m) => Number(m[1]));
+  if (nums.length >= 2) {
+    // e.g. "increase ad spend from $200 to $300" -> baseline=nums[0], proposed=nums[1]
+    return validateBudgetGuard(nums[1], nums[0]);
+  }
+  return null;
+}
 
 export async function POST(req: NextRequest) {
   const cookieStore = await cookies();
@@ -77,7 +91,11 @@ export async function POST(req: NextRequest) {
 
   const catalog = await catalogContext();
   const empathyState = modulateOceanMatrix(messages);
-  const systemPrompt = buildSirBobOwnerSystemPrompt({ catalog, empathyState });
+  const budgetGuard = extractBudgetCheck(messages);
+  const baseSystemPrompt = buildSirBobOwnerSystemPrompt({ catalog, empathyState });
+  const systemPrompt = budgetGuard?.requiresHitl
+    ? `${baseSystemPrompt}\n\nACTIVE 15% BUDGET GUARD ALERT: ${budgetGuard.reason} You MUST explicitly warn Queen Lisa and require her explicit HITL approval before any spend change.`
+    : baseSystemPrompt;
 
   try {
     const res = await fetch(`${gateway}/chat`, {
@@ -104,18 +122,20 @@ export async function POST(req: NextRequest) {
         reply: data.reply,
         ocean: empathyState.activeOcean,
         empathyScore: empathyState.score,
+        ...(budgetGuard ? { budgetGuard } : {}),
       });
     }
     throw new Error("gateway empty reply");
   } catch (e) {
     console.error("BoB owner gateway error, falling back to sovereign Gemini mesh:", e);
     const geminiKey = process.env.GOOGLE_AI_API_KEY;
+    const geminiModel = process.env.GEMINI_MODEL || "gemini-2.5-flash";
     if (geminiKey) {
       try {
         const userPrompt = messages.map((m) => `${m.role.toUpperCase()}: ${m.content}`).join("\n\n");
 
         const gRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`,
+          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(geminiModel)}:generateContent?key=${geminiKey}`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -136,10 +156,11 @@ export async function POST(req: NextRequest) {
           const replyText = gData.candidates?.[0]?.content?.parts?.[0]?.text;
           if (replyText) {
             return NextResponse.json({
-              reply: replyText.trim(),
+              reply: replyText.replace(EMOJI_STRIP_RE, "").trim(),
               provider: "gemini-sovereign-fallback",
               ocean: empathyState.activeOcean,
               empathyScore: empathyState.score,
+              ...(budgetGuard ? { budgetGuard } : {}),
             });
           }
         }
