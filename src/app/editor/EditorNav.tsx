@@ -36,19 +36,21 @@ export default function EditorNav() {
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2">
         <div className="flex items-center gap-1">
           <span className="mr-3 hidden text-[9px] font-black uppercase tracking-[0.22em] text-purple-400 sm:block">
-            CAMELOT
+            LISA&apos;S STUDIO
           </span>
           {NAV_ITEMS.map(({ href, label, icon: Icon, exact }) => (
             <Link
               key={href}
               href={href}
+              aria-label={label}
+              title={label}
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest transition-colors ${
                 isActive(href, exact)
                   ? "bg-purple-600 text-white"
                   : "text-slate-400 hover:bg-slate-800 hover:text-white"
               }`}
             >
-              <Icon className="h-3 w-3" />
+              <Icon aria-hidden="true" className="h-3 w-3" />
               <span className="hidden sm:inline">{label}</span>
             </Link>
           ))}

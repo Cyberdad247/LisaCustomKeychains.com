@@ -119,10 +119,16 @@ export async function requestOtpAction(email: string): Promise<{
   if (!sendResult.success) {
     return { ok: false, error: sendResult.message };
   }
+  if (sendResult.simulated && process.env.NODE_ENV === "production") {
+    return {
+      ok: false,
+      error: "Email OTP delivery is not configured on this server. Please sign in with your owner password.",
+    };
+  }
   return {
     ok: true,
     simulated: sendResult.simulated,
-    code: sendResult.simulated ? sendResult.code : undefined,
+    code: process.env.NODE_ENV !== "production" && sendResult.simulated ? sendResult.code : undefined,
     message: sendResult.message,
   };
 }
